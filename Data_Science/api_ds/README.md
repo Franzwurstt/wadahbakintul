@@ -68,7 +68,7 @@ uvicorn api_ds.main:app --reload --port 8001
 | `/promo` | `diskon` (default 10) | Kuadran menu (Andalan/Kandidat promo/Laris margin tipis/Perlu evaluasi), margin setelah diskon, kenaikan penjualan untuk impas |
 | `/pola-jam` | – | Rata-rata struk per jam untuk hari kerja dan akhir pekan |
 | `/prediksi/jam` | `tanggal` (wajib, maks. 30 hari setelah data terakhir), `basis` | Prediksi struk per jam, peluang ramai, label Ramai/Sedang/Sepi, perkiraan gelas dan bahan hari itu |
-| `/prediksi/mingguan` | `basis`, `hari` (default 7) | Prediksi beberapa hari ke depan + daftar jam yang diprediksi ramai |
+| `/prediksi/mingguan` | `basis`, `hari` (default 7) | Prediksi mulai besok (atau hari setelah data terakhir, bila lebih baru) + daftar jam yang diprediksi ramai |
 
 `basis` bernilai `pencatatan_normal` (default, pola saat satu pesanan = satu struk) atau `terkini` (pola sampai data terakhir, ikut terpengaruh pesanan yang digabung sejak 9 Oktober).
 

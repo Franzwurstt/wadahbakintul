@@ -12,9 +12,10 @@ dashboard, dan notebook selalu konsisten.
 import os
 import secrets
 import sys
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from functools import lru_cache
 from typing import Optional
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
@@ -31,6 +32,7 @@ from wadah.olah_data import buat_dataset_jam, buat_harian  # noqa: E402
 
 DASH = os.path.join(AKAR, 'dashboard')
 MAKS_HARI_KE_DEPAN = 30
+ZONA_WAKTU_OPERASIONAL = ZoneInfo('Asia/Makassar')
 
 app = FastAPI(
     title='API Wadah Berkumpul',
@@ -208,14 +210,17 @@ def prediksi_jam(tanggal: date = Query(..., description='Tanggal setelah data te
     return h
 
 
-@app.get('/prediksi/mingguan', summary='Prediksi 7 hari setelah data terakhir (gelas, jam puncak, bahan)')
+@app.get('/prediksi/mingguan', summary='Prediksi beberapa hari ke depan (gelas, jam puncak, bahan)')
 def prediksi_mingguan(basis: str = Query('pencatatan_normal', description="'terkini' atau 'pencatatan_normal'"),
                       hari: int = Query(7, ge=1, le=MAKS_HARI_KE_DEPAN)):
     _cek_basis(basis)
     d = data()
     model = paket()
     akhir = d['harian']['tanggal'].max()
-    tanggal = pd.date_range(akhir + pd.Timedelta(days=1), periods=hari)
+    besok = datetime.now(ZONA_WAKTU_OPERASIONAL).date() + timedelta(days=1)
+    setelah_data = akhir.date() + timedelta(days=1)
+    tanggal_mulai = max(besok, setelah_data)
+    tanggal = pd.date_range(tanggal_mulai, periods=hari)
     rasio = rasio_bahan_per_gelas(d['item'], d['resep'])
     per_jam, per_hari = prediksi_ke_depan(model, d['dataset_jam'], d['harian'], tanggal, rasio, basis=basis)
     return {'basis': basis, 'data_through': akhir.strftime('%Y-%m-%d'),
